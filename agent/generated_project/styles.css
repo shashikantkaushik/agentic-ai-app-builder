@@ -1,0 +1,359 @@
+/*
+  styles.css – Visual design, layout, animations, and dark‑mode theming for the task manager.
+  This stylesheet defines CSS custom properties, responsive layout, task item styling, 
+  keyframe animations, hover/focus effects, and accessibility considerations.
+*/
+
+/* ------------------------------------------------------------
+   1. Color palette – CSS custom properties (variables)
+   ------------------------------------------------------------ */
+:root {
+  /* Primary & secondary */
+  --color-primary: #2c7be5;               /* blue */
+  --color-secondary: #6c757d;            /* gray */
+
+  /* Light theme background & text */
+  --color-bg-light: #f8f9fa;             /* very light gray */
+  --color-bg-dark: #212529;              /* dark background for dark mode */
+  --color-text-light: #212529;           /* dark text for light theme */
+  --color-text-dark: #f8f9fa;            /* light text for dark theme */
+
+  /* Priority colors */
+  --color-priority-low: #28a745;         /* green */
+  --color-priority-medium: #ffc107;      /* amber */
+  --color-priority-high: #dc3545;        /* red */
+
+  /* Misc */
+  --border-radius: 0.4rem;
+  --transition-duration: 0.25s;
+  --shadow-elevated: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+/* Dark‑mode overrides */
+[data-theme="dark"] {
+  --color-bg: var(--color-bg-dark);
+  --color-text: var(--color-text-dark);
+}
+
+/* Light‑mode defaults */
+[data-theme="light"], :root {
+  --color-bg: var(--color-bg-light);
+  --color-text: var(--color-text-light);
+}
+
+/* ------------------------------------------------------------
+   2. Global resets & base styles
+   ------------------------------------------------------------ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.5;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  scroll-behavior: smooth;
+}
+
+body {
+  padding: 1rem;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ------------------------------------------------------------
+   3. Layout – Header, input form, controls, list
+   ------------------------------------------------------------ */
+header {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+  padding: 0.5rem 1rem;
+  background: var(--color-primary);
+  color: #fff;
+  border-radius: var(--border-radius);
+}
+
+/* Task input form */
+.task-input {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.task-input input,
+.task-input button {
+  padding: 0.5rem 0.75rem;
+  border: none;
+  border-radius: var(--border-radius);
+  font-size: 1rem;
+}
+
+.task-input input {
+  flex: 1 1 200px;
+  background: linear-gradient(135deg, #e0e0e0, #fafafa);
+  color: var(--color-text);
+}
+
+.task-input button {
+  background: var(--color-primary);
+  color: #fff;
+  cursor: pointer;
+  transition: background var(--transition-duration) ease;
+}
+
+.task-input button:hover,
+.task-input button:focus-visible {
+  background: #1a5bb8;
+}
+
+/* Controls – search & filter */
+.task-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.task-controls button {
+  background: var(--color-secondary);
+  color: #fff;
+  border: none;
+  border-radius: var(--border-radius);
+  padding: 0.4rem 0.7rem;
+  cursor: pointer;
+  transition: background var(--transition-duration) ease, transform var(--transition-duration) ease;
+}
+
+.task-controls button:hover,
+.task-controls button:focus-visible {
+  background: #5a6268;
+  transform: scale(1.05);
+}
+
+/* Task list */
+.task-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+/* ------------------------------------------------------------
+   4. Task item styling
+   ------------------------------------------------------------ */
+.task-item {
+  display: flex;
+  align-items: center;
+  background: var(--color-bg);
+  border-radius: var(--border-radius);
+  padding: 0.75rem 1rem;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+  transition: background var(--transition-duration) ease,
+              transform var(--transition-duration) ease,
+              opacity var(--transition-duration) ease;
+  position: relative;
+}
+
+.task-item:hover {
+  box-shadow: var(--shadow-elevated);
+}
+
+/* Drag handle – using an inline SVG referenced by ID */
+.drag-handle {
+  width: 1.2rem;
+  height: 1.2rem;
+  margin-right: 0.75rem;
+  background-image: url('#icon-drag');
+  background-size: contain;
+  background-repeat: no-repeat;
+  cursor: grab;
+}
+
+.drag-handle:active {
+  cursor: grabbing;
+}
+
+/* Completion checkbox */
+.complete-checkbox {
+  width: 1rem;
+  height: 1rem;
+  margin-right: 0.75rem;
+  accent-color: var(--color-primary);
+  cursor: pointer;
+}
+
+/* Title */
+.task-title {
+  flex: 1 1 auto;
+  font-size: 1rem;
+  word-break: break-word;
+}
+
+.task-title.completed {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+
+/* Priority badge */
+.priority-badge {
+  padding: 0.2rem 0.5rem;
+  border-radius: 0.3rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  margin-left: 0.5rem;
+  color: #fff;
+}
+
+/* Apply colors based on data‑priority attribute */
+.task-item[data-priority="low"] .priority-badge {
+  background: var(--color-priority-low);
+}
+.task-item[data-priority="medium"] .priority-badge {
+  background: var(--color-priority-medium);
+}
+.task-item[data-priority="high"] .priority-badge {
+  background: var(--color-priority-high);
+}
+
+/* Due date badge */
+.due-date {
+  padding: 0.2rem 0.5rem;
+  border-radius: 0.3rem;
+  background: var(--color-secondary);
+  color: #fff;
+  font-size: 0.75rem;
+  margin-left: 0.5rem;
+}
+
+/* Action buttons – edit & delete */
+.edit-btn,
+.delete-btn {
+  background: transparent;
+  border: none;
+  margin-left: 0.5rem;
+  cursor: pointer;
+  width: 1.2rem;
+  height: 1.2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform var(--transition-duration) ease, opacity var(--transition-duration) ease;
+}
+
+.edit-btn:hover,
+.delete-btn:hover,
+.edit-btn:focus-visible,
+.delete-btn:focus-visible {
+  transform: scale(1.15);
+}
+
+.delete-btn:hover {
+  color: var(--color-priority-high);
+}
+
+/* ------------------------------------------------------------
+   5. Animations – entry & exit
+   ------------------------------------------------------------ */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideOut {
+  from { transform: translateX(0); opacity: 1; }
+  to { transform: translateX(100%); opacity: 0; }
+}
+
+.task-item[data-state="enter"] {
+  animation: fadeIn var(--transition-duration) ease forwards;
+}
+
+.task-item[data-state="exit"] {
+  animation: slideOut var(--transition-duration) ease forwards;
+}
+
+/* ------------------------------------------------------------
+   6. Accessibility – focus outlines & reduced motion
+   ------------------------------------------------------------ */
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* ------------------------------------------------------------
+   7. Responsive breakpoints
+   ------------------------------------------------------------ */
+@media (max-width: 600px) {
+  header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.5rem;
+  }
+
+  .task-input input,
+  .task-input button {
+    flex: 1 1 100%;
+  }
+
+  .task-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  .task-title {
+    font-size: 0.95rem;
+  }
+}
+
+@media (min-width: 601px) and (max-width: 900px) {
+  .task-title {
+    font-size: 1rem;
+  }
+
+  header {
+    padding: 0.75rem 1.25rem;
+  }
+}
+
+@media (min-width: 901px) {
+  .task-title {
+    font-size: 1.05rem;
+  }
+
+  .task-input input,
+  .task-input button {
+    font-size: 1.1rem;
+  }
+}
+
+/* ------------------------------------------------------------
+   8. Exported class & ID names (for JS reference)
+   ------------------------------------------------------------ */
+
+/*
+   .task-item            – each <li> representing a task
+   .edit-btn             – edit button (SVG icon inside)
+   .delete-btn           – delete button (SVG icon inside)
+   .complete-checkbox   – <input type="checkbox"> for completion
+   .drag-handle          – element used as drag‑handle
+*/
